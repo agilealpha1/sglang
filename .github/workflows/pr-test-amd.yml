@@ -1447,12 +1447,17 @@ jobs:
           if [[ "$SGLANG_TEST_RDMA_DEVICE" == mlx5_* ]]; then
             RDMA_ENV=(-e SGLANG_CI_RDMA_ALL_DEVICES="$SGLANG_TEST_RDMA_DEVICE")
           fi
+          TEST_CMD=(python3 run_suite.py --hw amd --suite base-b-disaggregation-test-large-8-gpu-amd-mi35x --timeout-per-file 1800 --continue-on-error)
+          if [[ "$SGLANG_TEST_RDMA_DEVICE" == rdma0 ]]; then
+            TEST_CMD=(python3 registered/amd/disaggregation/test_nixl_transfer_engine_e2e.py -f)
+          fi
           bash scripts/ci/amd/amd_ci_exec.sh \
+            -e UCX_PROTO_INFO=y \
             -e SGLANG_TEST_RDMA_DEVICE="${{ env.SGLANG_TEST_RDMA_DEVICE }}" \
             -e MC_LOG_LEVEL=TRACE \
             "${RDMA_ENV[@]}" \
             -e GLOG_logtostderr=1 \
-            -w "/sglang-checkout/test" python3 run_suite.py --hw amd --suite base-b-disaggregation-test-large-8-gpu-amd-mi35x --timeout-per-file 1800 ${{ needs.check-changes.outputs.continue_on_error == 'true' && '--continue-on-error' || '' }}
+            -w "/sglang-checkout/test" "${TEST_CMD[@]}"
 
   pr-test-amd-finish:
     name: pr-test-amd-finish
